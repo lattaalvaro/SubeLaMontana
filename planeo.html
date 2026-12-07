@@ -194,19 +194,20 @@ var HS=.75; // escala del personaje al planear
 var SHO=[-8,-124],HIP=[-12,-58]; // hombro y cadera (espacio del héroe)
 function mixp(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
 function wingDir(th){return[-Math.sin(th),Math.cos(th)]}
-// ala de pájaro: abanico de plumas que nace del omóplato (th = dirección del borde de ataque)
+// ala de planeo: membrana lisa en delta (borde de ataque recto, borde de salida cóncavo), sin plumas
 function drawWing(c,th,L,far){
-  var S=SHO,col=cfg.shirt,n=7,i;
-  c.save();c.lineCap='round';c.lineJoin='round';
-  for(i=0;i<n;i++){
-    var u=i/(n-1),d=wingDir(th-.95*u),len=L*(1-.48*u),w=26-10*u,
-      x0=S[0]+d[0]*6,y0=S[1]+d[1]*6,x1=S[0]+d[0]*len,y1=S[1]+d[1]*len,
-      fill=far?(i%2?'#b9c4da':'#c6d0e4'):(i%2?'#e6edf8':'#fbfdff');
-    c.strokeStyle='#2b1b52';c.lineWidth=w+4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
-    c.strokeStyle=fill;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
-    c.strokeStyle=far?sh(col,-.35):col;c.lineWidth=w-3;c.beginPath();c.moveTo(lerp(x0,x1,.74),lerp(y0,y1,.74));c.lineTo(x1,y1);c.stroke();
-    c.strokeStyle='rgba(60,70,110,.3)';c.lineWidth=1.6;c.beginPath();c.moveTo(x0,y0);c.lineTo(lerp(x0,x1,.9),lerp(y0,y1,.9));c.stroke()}
-  c.fillStyle=far?'#b9c4da':'#fbfdff';c.strokeStyle='#2b1b52';c.lineWidth=3;c.beginPath();c.arc(S[0],S[1],14,0,TAU);c.fill();c.stroke();
+  var S=SHO,col=cfg.shirt,d=wingDir(th),R=[HIP[0]-2,-30],T=[S[0]+d[0]*L,S[1]+d[1]*L],
+    mid=[(T[0]+R[0])/2,(T[1]+R[1])/2],nx=S[0]-mid[0],ny=S[1]-mid[1],nl=Math.hypot(nx,ny)||1,
+    cc=[mid[0]+nx/nl*18,mid[1]+ny/nl*18];
+  c.save();c.lineJoin='round';c.lineCap='round';
+  c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(T[0],T[1]);c.quadraticCurveTo(cc[0],cc[1],R[0],R[1]);c.closePath();
+  c.fillStyle=lg(c,S[0],S[1],mid[0],mid[1],[[0,sh(col,far?-.15:.3)],[.6,sh(col,far?-.4:0)],[1,sh(col,far?-.6:-.3)]]);c.fill();
+  c.save();c.clip();
+  c.strokeStyle=far?'rgba(0,0,0,.25)':'rgba(20,10,50,.3)';c.lineWidth=2;
+  [.3,.55,.8].forEach(function(u){var e=[lerp(T[0],R[0],u),lerp(T[1],R[1],u)];c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(e[0],e[1]);c.stroke()});
+  c.strokeStyle=far?'#c99a22':'#ffe066';c.lineWidth=8;c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(T[0],T[1]);c.stroke();
+  c.restore();
+  c.strokeStyle='#2b1b52';c.lineWidth=3.2;c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(T[0],T[1]);c.quadraticCurveTo(cc[0],cc[1],R[0],R[1]);c.closePath();c.stroke();
   c.restore()}
 function flailPose(t,a){
   return{fh:[26+Math.sin(t*11)*36*a,-150+Math.cos(t*9)*46*a],bh:[-12+Math.sin(t*10+2)*36*a,-96+Math.cos(t*12+1)*42*a],
