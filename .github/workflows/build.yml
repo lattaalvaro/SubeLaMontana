@@ -3,44 +3,76 @@ name: Compilar SubeLaMontana
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - 'SubeLaMontanaAndroid_LattaDEV.zip'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Construir APK Android
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
+      # 1. Descargar repositorio
       - name: Descargar proyecto
         uses: actions/checkout@v4
 
-      - name: Preparar Java
+      # 2. Configurar Java
+      - name: Preparar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      # 3. Configurar Android SDK
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
 
+      # 4. Instalar componentes Android
       - name: Instalar Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses || true
 
-      - name: Preparar Gradle
+      # 5. Configurar Gradle
+      - name: Preparar Gradle 8.9
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
 
-      - name: Extraer proyecto
-        run: unzip -q SubeLaMontanaAndroid_LattaDEV.zip
+      # 6. Comprobar archivo ZIP
+      - name: Verificar proyecto
+        run: |
+          if [ ! -f "SubeLaMontanaAndroid_LattaDEV.zip" ]; then
+            echo "ERROR: No se encontró el archivo ZIP."
+            echo "Archivos disponibles:"
+            ls -la
+            exit 1
+          fi
 
+      # 7. Extraer proyecto
+      - name: Extraer proyecto Android
+        run: |
+          unzip -q SubeLaMontanaAndroid_LattaDEV.zip
+          ls -la SubeLaMontanaAndroid
+
+      # 8. Compilar APK
       - name: Compilar APK
         run: |
           cd SubeLaMontanaAndroid
-          gradle assembleDebug
+          gradle --no-daemon assembleDebug
 
-      - name: Guardar APK
+      # 9. Guardar APK
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: SubeLaMontana-APK
           path: SubeLaMontanaAndroid/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
