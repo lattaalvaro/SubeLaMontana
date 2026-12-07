@@ -1,0 +1,40 @@
+name: Compilar SubeLaMontana
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SubeLaMontanaAndroid_LattaDEV.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      - name: Extraer proyecto
+        run: unzip -q SubeLaMontanaAndroid_LattaDEV.zip
+
+      - name: Compilar APK
+        run: |
+          cd SubeLaMontanaAndroid
+          gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SubeLaMontana-APK
+          path: SubeLaMontanaAndroid/app/build/outputs/apk/debug/app-debug.apk
