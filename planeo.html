@@ -194,20 +194,22 @@ var HS=.75; // escala del personaje al planear
 var SHO=[-8,-124],HIP=[-12,-58]; // hombro y cadera (espacio del héroe)
 function mixp(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
 function wingDir(th){return[-Math.sin(th),Math.cos(th)]}
-// ala de planeo: membrana lisa en delta (borde de ataque recto, borde de salida cóncavo), sin plumas
-function drawWing(c,th,L,far){
-  var S=[-6,-146],col=cfg.shirt,d=wingDir(th),R=[-12,-74],T=[S[0]+d[0]*L,S[1]+d[1]*L],
-    mid=[(T[0]+R[0])/2,(T[1]+R[1])/2],nx=S[0]-mid[0],ny=S[1]-mid[1],nl=Math.hypot(nx,ny)||1,
-    cc=[mid[0]+nx/nl*18,mid[1]+ny/nl*18];
+// traje de planeo (wingsuit): tela entre el brazo extendido, el costado del torso y los tobillos
+function drawWing(c,S,H,A,far){
+  var col=cfg.shirt,B1=[-20,-124],B2=[-20,-62],
+    mid=[(H[0]+A[0])/2,(H[1]+A[1])/2],nx=S[0]-mid[0],ny=S[1]-mid[1],nl=Math.hypot(nx,ny)||1,cc=[mid[0]+nx/nl*10,mid[1]+ny/nl*10];
+  function path(){c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(H[0],H[1]);c.quadraticCurveTo(cc[0],cc[1],A[0],A[1]);c.lineTo(B2[0],B2[1]);c.lineTo(B1[0],B1[1]);c.closePath()}
   c.save();c.lineJoin='round';c.lineCap='round';
-  c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(T[0],T[1]);c.quadraticCurveTo(cc[0],cc[1],R[0],R[1]);c.closePath();
-  c.fillStyle=lg(c,S[0],S[1],mid[0],mid[1],[[0,sh(col,far?-.15:.3)],[.6,sh(col,far?-.4:0)],[1,sh(col,far?-.6:-.3)]]);c.fill();
-  c.save();c.clip();
-  c.strokeStyle=far?'rgba(0,0,0,.25)':'rgba(20,10,50,.3)';c.lineWidth=2;
-  [.3,.55,.8].forEach(function(u){var e=[lerp(T[0],R[0],u),lerp(T[1],R[1],u)];c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(e[0],e[1]);c.stroke()});
-  c.strokeStyle=far?'#c99a22':'#ffe066';c.lineWidth=8;c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(T[0],T[1]);c.stroke();
+  path();c.fillStyle=lg(c,H[0],H[1],A[0],A[1],[[0,sh(col,far?-.3:.12)],[.5,sh(col,far?-.5:-.12)],[1,sh(col,far?-.65:-.38)]]);c.fill();
+  c.save();path();c.clip();
+  // costillas desde el brazo hacia el borde de salida
+  c.strokeStyle=far?'rgba(0,0,0,.22)':'rgba(20,10,50,.3)';c.lineWidth=2.2;
+  [.25,.5,.75].forEach(function(u){var e=[lerp(H[0],A[0],u),lerp(H[1],A[1],u)],o=[lerp(S[0],B2[0],u*.9),lerp(S[1],B2[1],u*.9)];c.beginPath();c.moveTo(o[0],o[1]);c.lineTo(e[0],e[1]);c.stroke()});
+  // franja dorada paralela al borde de salida
+  c.strokeStyle=far?'#b88a1c':'#ffd54a';c.lineWidth=6;c.beginPath();c.moveTo(lerp(H[0],cc[0],.0)+(S[0]-H[0])*.1,lerp(H[1],cc[1],.0)+(S[1]-H[1])*.1);
+  c.quadraticCurveTo(cc[0]+(S[0]-cc[0])*.18,cc[1]+(S[1]-cc[1])*.18,A[0]+(B2[0]-A[0])*.1,A[1]+(B2[1]-A[1])*.1);c.stroke();
   c.restore();
-  c.strokeStyle='#2b1b52';c.lineWidth=3.2;c.beginPath();c.moveTo(S[0],S[1]);c.lineTo(T[0],T[1]);c.quadraticCurveTo(cc[0],cc[1],R[0],R[1]);c.closePath();c.stroke();
+  c.strokeStyle='#2b1b52';c.lineWidth=3;path();c.stroke();
   c.restore()}
 function flailPose(t,a){
   return{fh:[26+Math.sin(t*11)*36*a,-150+Math.cos(t*9)*46*a],bh:[-12+Math.sin(t*10+2)*36*a,-96+Math.cos(t*12+1)*42*a],
@@ -215,15 +217,17 @@ function flailPose(t,a){
 // héroe rotado sobre su centro; con spread>0 se despliega el traje de alas (xp = pose/ajustes opcionales)
 function drawPilot(c,ang,spread,flap,hurt,t,xp){
   var fl=clamp(flap/.35,0,1),sp=Math.max(0,spread),k=Math.min(sp,1),
-    th=(1.02+.06*Math.sin(t*5)+(fl>0?.5*Math.sin((1-fl)*TAU):0))*Math.min(sp,1.15)+.1*(1-k),L=14+148*Math.min(sp,1.1);
+    th=.95+.05*Math.sin(t*5)+(fl>0?.22*Math.sin((1-fl)*TAU):0);
   var P=xp?{fh:xp.fh,bh:xp.bh,ff:xp.ff,bf:xp.bf}:{};
   P.fh=P.fh||[26,-150];P.bh=P.bh||[-12,-96];P.ff=P.ff||[2,-10];P.bf=P.bf||[-2,-10];
-  var thF=th-.25,LF=L*.9;
-  if(sp>.03){var e=smooth(k);
-    P.fh=mixp(P.fh,[16,-86],e);P.bh=mixp(P.bh,[-2,-92],e);
-    P.ff=mixp(P.ff,[8,-8],e);P.bf=mixp(P.bf,[-5,-10],e)}
+  var wings=null;
+  if(sp>.03){var e=smooth(k),S=[0,-126],d=[-Math.cos(th),-Math.sin(th)],dF=[-Math.cos(th-.35),-Math.sin(th-.35)],
+      HN=[S[0]+d[0]*112,S[1]+d[1]*112],HF=[S[0]+dF[0]*98,S[1]+dF[1]*98];
+    P.fh=mixp(P.fh,HN,e);P.bh=mixp(P.bh,HF,e);
+    P.ff=mixp(P.ff,[8,-8],e);P.bf=mixp(P.bf,[-5,-10],e);
+    wings={S:S,HN:P.fh,HF:P.bh,A:mixp([-12,-66],[-34,-16],e),AF:mixp([-12,-66],[-18,-12],e)}}
   c.save();c.rotate(ang);c.scale(HS,HS);c.translate(0,77);
-  if(sp>.03){c.save();c.scale(.78,.78);drawWing(c,thF,LF,true);drawWing(c,th,L,false);c.restore()}
+  if(wings){c.save();c.scale(.78,.78);drawWing(c,wings.S,wings.HF,wings.AF,true);drawWing(c,wings.S,wings.HN,wings.A,false);c.restore()}
   POSE=P;drawHero(c,cfg,xp&&xp.run||0,xp&&xp.air===false?false:true,hurt,xp&&xp.cs||0);POSE=null;
   c.restore()}
 
