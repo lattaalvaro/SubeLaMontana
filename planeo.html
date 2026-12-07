@@ -196,7 +196,7 @@ function mixp(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
 function wingDir(th){return[-Math.sin(th),Math.cos(th)]}
 // ala de planeo: membrana lisa en delta (borde de ataque recto, borde de salida cóncavo), sin plumas
 function drawWing(c,th,L,far){
-  var S=SHO,col=cfg.shirt,d=wingDir(th),R=[HIP[0]-2,-30],T=[S[0]+d[0]*L,S[1]+d[1]*L],
+  var S=[-6,-146],col=cfg.shirt,d=wingDir(th),R=[-12,-74],T=[S[0]+d[0]*L,S[1]+d[1]*L],
     mid=[(T[0]+R[0])/2,(T[1]+R[1])/2],nx=S[0]-mid[0],ny=S[1]-mid[1],nl=Math.hypot(nx,ny)||1,
     cc=[mid[0]+nx/nl*18,mid[1]+ny/nl*18];
   c.save();c.lineJoin='round';c.lineCap='round';
