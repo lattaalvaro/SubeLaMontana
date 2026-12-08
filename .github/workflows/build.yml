@@ -72,7 +72,14 @@ jobs:
               exit 1
             fi
           done
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/upload.jks" || {
+            echo "ERROR: ANDROID_KEYSTORE_BASE64 no es base64 válido. Vuelve a pegar el valor completo."
+            exit 1
+          }
+          keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null || {
+            echo "ERROR: la keystore no abre con ANDROID_KEYSTORE_PASSWORD o está corrupta."
+            exit 1
+          }
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: Compilar APK debug, APK release y AAB release
