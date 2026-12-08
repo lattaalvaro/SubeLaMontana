@@ -368,12 +368,30 @@ function drawWall(side,l){
   ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke();
   for(j=j0;j<=j1;j++)if(hash(j+11)>.84){var y2=syOf(j);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(edge(j),y2-6);ctx.lineTo(edge(j)+22,y2-2);ctx.lineTo(edge(j)+14,y2+4);ctx.lineTo(edge(j)+4,y2+2);ctx.closePath();ctx.fill();ctx.lineWidth=2.5;ctx.stroke()}
   ctx.restore()}
-function drawSpur(side,sy){
+function drawSpur(side,sy,seed){
+  var R=function(k){return hash(seed*.37+k*7.3)},L=function(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
   ctx.save();ctx.translate(faceX(side),sy);ctx.scale(side>0?-1:1,1);ctx.lineJoin='round';
-  ctx.fillStyle='#6e6396';ctx.beginPath();ctx.moveTo(-8,-26);ctx.lineTo(14,-20);ctx.lineTo(18,18);ctx.lineTo(-8,28);ctx.closePath();ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke();
-  [[10,-24,56,-40,20,-6],[12,-9,68,2,12,10],[10,10,54,40,20,-2]].forEach(function(c,i){
-    ctx.fillStyle=lg(ctx,10,0,68,0,[[0,'#6cc3ff'],[1,'#ecfcff']]);ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(c[2],c[3]);ctx.lineTo(c[4],c[5]);ctx.closePath();ctx.fill();ctx.lineWidth=3;ctx.stroke();
-    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c[0]+6,c[1]+(c[3]-c[1])*.12);ctx.lineTo(c[2]-14,c[3]-(c[3]-c[1])*.06);ctx.stroke();ctx.strokeStyle=INK});
+  [[-30,-8,50+R(1)*10,-44+R(2)*8],[-9,13,66+R(3)*6,-3+R(4)*8],[9,31,48+R(5)*10,44-R(6)*8]].forEach(function(c,i){
+    var A=[7,c[0]],B=[7,c[1]],T=[c[2],c[3]],M=L(A,B,.5),ka=L(A,T,.55),kb=L(B,T,.5);ka[1]+=3;kb[1]+=4;
+    ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(ka[0],ka[1]);ctx.lineTo(T[0],T[1]);ctx.lineTo(kb[0],kb[1]);ctx.lineTo(B[0],B[1]);ctx.closePath();
+    ctx.fillStyle=lg(ctx,7,0,T[0],0,[[0,'#9d93c8'],[1,'#f1ecff']]);ctx.fill();
+    ctx.save();ctx.clip();
+    ctx.fillStyle=lg(ctx,7,0,T[0],0,[[0,'#3f3584'],[1,'#7f72b8']]);ctx.beginPath();ctx.moveTo(M[0],M[1]);ctx.lineTo(T[0],T[1]);ctx.lineTo(kb[0],kb[1]);ctx.lineTo(B[0],B[1]);ctx.closePath();ctx.fill();
+    var a2=L(A,T,.66),b2=L(B,T,.66),c2=L(M,T,.5),m1=L(a2,c2,.5),m2=L(c2,b2,.5);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(T[0]+2,T[1]);ctx.lineTo(a2[0]-4,a2[1]-4);ctx.lineTo(m1[0],m1[1]+3);ctx.lineTo(c2[0],c2[1]-1);ctx.lineTo(m2[0],m2[1]+4);ctx.lineTo(b2[0]-4,b2[1]+4);ctx.closePath();ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(29,18,64,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M[0]+2,M[1]);ctx.lineTo(T[0]-3,T[1]);ctx.stroke();
+    ctx.strokeStyle=INK;ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(ka[0],ka[1]);ctx.lineTo(T[0],T[1]);ctx.lineTo(kb[0],kb[1]);ctx.lineTo(B[0],B[1]);ctx.stroke()});
+  var P=[[-12,-30],[3,-34],[12,-27],[17,-16+R(7)*3],[13,-5],[18,5],[14,15],[17,24-R(8)*3],[8,31],[-12,30]];
+  ctx.beginPath();P.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();
+  ctx.fillStyle=lg(ctx,-12,0,18,0,[[0,'#5d5290'],[.55,'#8d82b8'],[1,'#b8afd8']]);ctx.fill();
+  ctx.save();ctx.clip();
+  ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.moveTo(-4,-30);ctx.lineTo(10,-26);ctx.lineTo(14,-10);ctx.lineTo(3,-6);ctx.lineTo(0,-18);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(29,18,64,.22)';ctx.beginPath();ctx.moveTo(-12,8);ctx.lineTo(10,15);ctx.lineTo(12,32);ctx.lineTo(-12,32);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(29,18,64,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,-26);ctx.lineTo(9,-14);ctx.lineTo(4,-3);ctx.lineTo(10,8);ctx.moveTo(9,18);ctx.lineTo(4,28);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-14,-33);ctx.lineTo(3,-37);ctx.lineTo(15,-28);ctx.lineTo(12,-23);ctx.lineTo(7,-27);ctx.lineTo(2,-22);ctx.lineTo(-3,-27);ctx.lineTo(-8,-22);ctx.lineTo(-14,-26);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.beginPath();P.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke();
   ctx.restore()}
 function drawBoulder(x,y,r,rot,seed,fall){
   ctx.save();ctx.translate(x,y);
@@ -469,7 +487,7 @@ function drawClimbHero(){
 function drawScene(){
   var l=lvlF();drawBg(l);if(plane)drawPlane(plane,animT);drawSeaAt(l,G.cam);drawPlatform();
   drawWall(1,l);drawWall(-1,l);
-  haz.forEach(function(h){drawSpur(h.side,HY-(h.wy-G.cam))});
+  haz.forEach(function(h){drawSpur(h.side,HY-(h.wy-G.cam),h.wy)});
   stars.forEach(function(s){drawStar(xs(s.side),HY-(s.wy-G.cam)-10,animT,s.ph)});
   rocks.forEach(function(r){if(r.on)drawBoulder(xs(r.side),r.y,26,r.rot,r.seed,true)});
   if(st==='land')drawLand();
