@@ -95,8 +95,7 @@ jobs:
         run: |
           jarsigner -verify -certs SubeLaMontanaAndroid/app/build/outputs/bundle/release/app-release.aab | tee /tmp/aab.txt
           grep -q "jar verified" /tmp/aab.txt
-          jarsigner -verify SubeLaMontanaAndroid/app/build/outputs/apk/release/app-release.apk | tee /tmp/apk.txt
-          grep -q "jar verified" /tmp/apk.txt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose SubeLaMontanaAndroid/app/build/outputs/apk/release/app-release.apk
 
       - name: Publicar APK debug
         uses: actions/upload-artifact@v4
