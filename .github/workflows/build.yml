@@ -59,10 +59,37 @@ jobs:
           test -f SubeLaMontanaAndroid/settings.gradle
           test -f SubeLaMontanaAndroid/app/build.gradle
 
+      - name: Verificar secretos de firma
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [ -z "${!v}" ]; then
+              echo "ERROR: falta el secreto $v en Settings > Secrets and variables > Actions."
+              exit 1
+            fi
+          done
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
       - name: Compilar APK debug, APK release y AAB release
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           cd SubeLaMontanaAndroid
           gradle --no-daemon assembleDebug assembleRelease bundleRelease
+
+      - name: Verificar firma del AAB y APK release
+        run: |
+          jarsigner -verify -certs SubeLaMontanaAndroid/app/build/outputs/bundle/release/app-release.aab | tee /tmp/aab.txt
+          grep -q "jar verified" /tmp/aab.txt
+          jarsigner -verify SubeLaMontanaAndroid/app/build/outputs/apk/release/app-release.apk | tee /tmp/apk.txt
+          grep -q "jar verified" /tmp/apk.txt
 
       - name: Publicar APK debug
         uses: actions/upload-artifact@v4
@@ -72,10 +99,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Publicar release sin firmar (APK y AAB)
+      - name: Publicar release firmado (APK y AAB)
         uses: actions/upload-artifact@v4
         with:
-          name: SubeLaMontana-release-sin-firmar
+          name: SubeLaMontana-release-firmado
           path: |
             SubeLaMontanaAndroid/app/build/outputs/apk/release/*.apk
             SubeLaMontanaAndroid/app/build/outputs/bundle/release/*.aab
