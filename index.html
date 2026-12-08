@@ -50,7 +50,16 @@ h2{margin:0;font-weight:400;font-size:calc(var(--u)*64);color:#fff5d0;-webkit-te
 #menu .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 14px rgba(0,0,0,.3);font-size:21px;text-shadow:none;padding:12px 20px}
 .card .btn.ghost{background:#3d3470;color:#fff7e0}
 .ov.dim{background:rgba(10,8,30,.6)}
-#editor,#howp{padding:16px}
+#editor,#howp,#shop{padding:16px}
+#shop .card{width:100%;max-width:380px;padding:18px 14px;max-height:100%;overflow-y:auto;background:linear-gradient(#352a66,#241c47);border:3px solid #ffd23f;border-radius:26px;box-shadow:0 14px 44px rgba(0,0,0,.5);text-align:center}
+#shop h2{margin:0 0 6px;font-size:38px;color:#ffd23f;-webkit-text-stroke:0;text-shadow:0 3px 0 #7a2415}
+#shop .sub{font-size:16px;margin-bottom:10px}
+#shopl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+#shopl .sc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:3px solid rgba(255,255,255,.3);border-radius:18px;background:rgba(255,255,255,.08);color:#fff;font:inherit}
+#shopl .sc.on{border-color:#7ee08a;background:rgba(126,224,138,.18)}
+#shopl canvas{position:static;inset:auto;width:100px;height:125px}
+#shopl b{font-size:20px}#shopl span{font-size:15px;color:#ffd23f}
+#shop .btn{min-width:0;width:100%;font-size:22px;padding:12px}
 #editor .card,#howp .card{width:100%;max-width:380px;padding:22px 20px;max-height:100%;overflow-y:auto;touch-action:pan-y;background:linear-gradient(#352a66,#241c47);border:3px solid #ffd23f;border-radius:26px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
 #editor h2,#howp h2{margin:0 0 8px;font-size:38px;letter-spacing:1px;color:#ffd23f;-webkit-text-stroke:0;text-shadow:0 3px 0 #7a2415,0 6px 10px rgba(0,0,0,.4)}
 #howp p{line-height:1.45;margin:10px 0;font-size:19px}
@@ -252,7 +261,7 @@ var f=c.createLinearGradient(0,-r,0,r);f.addColorStop(0,'#ff8fa0');f.addColorSto
 c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(-r*.5,-r*.45,r*.22,r*.12,-.6,0,7);c.fill();c.restore()};
 H.hud=function(n,lives){var h='',i;for(i=0;i<Math.max(n,lives);i++)h+='<span class="h'+(i<lives?'':' off')+'">♥</span>';return h}})();
 </script>
-<div id="wrap"><canvas id="c"></canvas><div id="prog"><i id="progi"></i></div><div id="hud"><div class="hl"><div class="pill2"><small><span id="lbl">SUBIDA</span><b id="lvc"></b></small><span id="alt">0 m</span></div><div id="hearts"></div></div><div class="hr"><div class="pill2 gold"><span id="stc">★ 0</span></div><button id="pz" type="button">❚❚</button><button id="snd" type="button">🔊</button></div></div><div class="ov" id="menu"><div class="menu"><div class="brand"><svg class="emb" viewBox="0 -14 200 132" aria-hidden="true"><circle cx="150" cy="34" r="36" fill="#ffd23f" opacity=".25"/><circle cx="150" cy="34" r="25" fill="#ffd23f"/><polygon points="0,112 52,46 108,112" fill="#5a4bb5"/><polygon points="38,112 100,14 172,112" fill="#8f7cf0"/><polygon points="100,14 172,112 112,112" fill="#4b3d9e"/><polygon points="100,14 79,47 91,41 100,53 110,41 122,47" fill="#fff"/><polygon points="52,46 40,64 48,60 54,68 62,58 66,64" fill="#fff"/><line x1="100" y1="14" x2="100" y2="-9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><polygon points="100,-9 121,-1 100,7" fill="#e5483b"/><rect x="0" y="106" width="200" height="8" rx="4" fill="#3da560"/></svg><div class="sube">SUBE LA</div><h1 class="logo">MONTAÑA</h1><div class="sub">Todos se burlan. Tú sigue subiendo.</div></div><button class="btn alt hide" id="cont" type="button">▶ Continuar</button><button class="btn" id="go" type="button">Jugar</button><button class="btn alt" id="edit" type="button">Mi personaje</button><button class="btn ghost" id="how" type="button">Cómo jugar</button><div class="chips"><span class="chip" id="cb">Récord: 0 m</span><span class="chip" id="cs">★ 0</span><button class="chip" id="mis" type="button">🎯</button></div><div class="soon">🌋 Pronto: más escenarios 🏝</div></div><button id="cr" type="button">© LattaDEV</button><button id="mp" class="crl" type="button">Privacidad</button></div><div class="ov dim hide" id="dev"><div class="devbox"><div class="devt">🛠 LattaDEV · Probar niveles</div><button class="btn" data-lv="sube" type="button">⛰ Subir</button><button class="btn" data-lv="planea" type="button">🪂 Planear</button><button class="btn" data-lv="escala" type="button">🧗 Escalar</button><button class="btn alt" id="devhome" type="button">🏠 Volver al inicio</button><button class="btn ghost" id="devx" type="button">Cerrar</button></div></div><div class="ov dim hide" id="pause"><div class="devbox"><div class="devt">⏸ Pausa</div><button class="btn" id="pres" type="button">▶ Continuar</button><button class="btn alt" id="pmus" type="button">🎵 Música: sí</button><label class="vol">🔊 <input type="range" id="pvol" min="0" max="100" value="100"></label><button class="btn ghost" id="phome" type="button">🏠 Inicio</button><div><button class="crl" id="pcr" type="button">© LattaDEV</button><button class="crl" id="ppriv" type="button">Privacidad</button></div></div></div><div class="ov dim hide" id="priv"><div class="devbox"><div class="devt">Privacidad</div><p class="pt">Sube la Montaña no recopila, comparte ni envía datos personales. No pide cuentas ni usa publicidad. El récord, las estrellas, tu personaje y el progreso se guardan solo en tu dispositivo. Si desinstalas el juego, se borran.</p><button class="btn ghost" id="privx" type="button">Cerrar</button></div></div><div class="ov dim hide" id="misp"><div class="card mc"><h2>🎯 Misiones de hoy</h2><div id="mlist"></div><div class="soon">Se renuevan cada día · 🌋 Pronto: más escenarios 🏝</div><button class="btn ghost" id="misx" type="button">Cerrar</button></div></div><div class="ov dim hide" id="sum"><div class="card mc"><h2 id="sT">Resumen</h2><div class="big" id="sM">0 m</div><div id="sB" class="badge hide">¡Nuevo récord!</div><div class="grid"><div class="stat"><b id="sS">0</b><span>Estrellas</span></div><div class="stat"><b id="sTm">0:00</b><span>Tiempo</span></div></div><div id="sMi" class="soon"></div><div class="soon">🌋 Pronto: más escenarios 🏝</div><div class="two"><button class="btn ghost" id="sH" type="button">🏠 Inicio</button><button class="btn" id="sR" type="button">↻ Otra vez</button></div><button class="btn alt" id="sSh" type="button">📤 Compartir</button></div></div><div id="toast2" class="hide"></div><div class="ov dim hide" id="howp"><div class="card"><h2>Cómo jugar</h2><p><b>Toca</b> para saltar y esquivar.</p><p>Recoge los <b>♥</b> para ganar vidas (hasta 6).</p><p><b>Sube 1000 m</b> para pasar a planeo; después sube otros 1000 m para escalar.</p><button class="btn" id="howok" type="button">Entendido</button></div></div><div class="ov dim hide" id="editor"><div class="card"><h2>Mi personaje</h2><canvas id="pv" width="400" height="460"></canvas><div id="opts"></div><div class="two"><button class="btn ghost" id="rand" type="button">Aleatorio</button><button class="btn" id="save" type="button">Guardar</button></div></div></div><div class="ov dim hide" id="ovx"><h2 id="ovT">Caíste…</h2><div class="card"><div class="sub">METROS</div><b id="ovScore">0</b><div class="sub" id="ovLine"></div></div><button class="btn" id="bRetry" type="button">↻ Reintentar</button></div><div class="ov dim hide" id="over"><div class="card"><h2>Caíste…</h2><div class="big" id="oa">0 m</div><div id="rank"></div><div id="nb" class="badge hide">¡Nuevo récord!</div><div class="grid"><div class="stat"><b id="os">0</b><span>Estrellas</span></div><div class="stat"><b id="ob">0 m</b><span>Mejor altura</span></div><div class="stat" style="grid-column:span 2"><b id="ostar">0</b><span>Mejores estrellas</span></div></div><div class="two"><button class="btn ghost" id="tomenu" type="button">Menú</button><button class="btn" id="again" type="button">Levantarse</button></div></div></div></div><script>(function(){"use strict";
+<div id="wrap"><canvas id="c"></canvas><div id="prog"><i id="progi"></i></div><div id="hud"><div class="hl"><div class="pill2"><small><span id="lbl">SUBIDA</span><b id="lvc"></b></small><span id="alt">0 m</span></div><div id="hearts"></div></div><div class="hr"><div class="pill2 gold"><span id="stc">★ 0</span></div><button id="pz" type="button">❚❚</button><button id="snd" type="button">🔊</button></div></div><div class="ov" id="menu"><div class="menu"><div class="brand"><svg class="emb" viewBox="0 -14 200 132" aria-hidden="true"><circle cx="150" cy="34" r="36" fill="#ffd23f" opacity=".25"/><circle cx="150" cy="34" r="25" fill="#ffd23f"/><polygon points="0,112 52,46 108,112" fill="#5a4bb5"/><polygon points="38,112 100,14 172,112" fill="#8f7cf0"/><polygon points="100,14 172,112 112,112" fill="#4b3d9e"/><polygon points="100,14 79,47 91,41 100,53 110,41 122,47" fill="#fff"/><polygon points="52,46 40,64 48,60 54,68 62,58 66,64" fill="#fff"/><line x1="100" y1="14" x2="100" y2="-9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><polygon points="100,-9 121,-1 100,7" fill="#e5483b"/><rect x="0" y="106" width="200" height="8" rx="4" fill="#3da560"/></svg><div class="sube">SUBE LA</div><h1 class="logo">MONTAÑA</h1><div class="sub">Todos se burlan. Tú sigue subiendo.</div></div><button class="btn alt hide" id="cont" type="button">▶ Continuar</button><button class="btn" id="go" type="button">Jugar</button><button class="btn alt" id="edit" type="button">Mi personaje</button><button class="btn alt" id="shopb" type="button">🛍 Tienda</button><button class="btn ghost" id="how" type="button">Cómo jugar</button><div class="chips"><span class="chip" id="cb">Récord: 0 m</span><span class="chip" id="cs">★ 0</span><button class="chip" id="mis" type="button">🎯</button></div><div class="soon">🌋 Pronto: más escenarios 🏝</div></div><button id="cr" type="button">© LattaDEV</button><button id="mp" class="crl" type="button">Privacidad</button></div><div class="ov dim hide" id="dev"><div class="devbox"><div class="devt">🛠 LattaDEV · Probar niveles</div><button class="btn" data-lv="sube" type="button">⛰ Subir</button><button class="btn" data-lv="planea" type="button">🪂 Planear</button><button class="btn" data-lv="escala" type="button">🧗 Escalar</button><button class="btn alt" id="devhome" type="button">🏠 Volver al inicio</button><button class="btn ghost" id="devx" type="button">Cerrar</button></div></div><div class="ov dim hide" id="pause"><div class="devbox"><div class="devt">⏸ Pausa</div><button class="btn" id="pres" type="button">▶ Continuar</button><button class="btn alt" id="pmus" type="button">🎵 Música: sí</button><label class="vol">🔊 <input type="range" id="pvol" min="0" max="100" value="100"></label><button class="btn ghost" id="phome" type="button">🏠 Inicio</button><div><button class="crl" id="pcr" type="button">© LattaDEV</button><button class="crl" id="ppriv" type="button">Privacidad</button></div></div></div><div class="ov dim hide" id="priv"><div class="devbox"><div class="devt">Privacidad</div><p class="pt">Sube la Montaña no recopila, comparte ni envía datos personales. No pide cuentas ni usa publicidad. El récord, las estrellas, tu personaje y el progreso se guardan solo en tu dispositivo. Si desinstalas el juego, se borran.</p><button class="btn ghost" id="privx" type="button">Cerrar</button></div></div><div class="ov dim hide" id="misp"><div class="card mc"><h2>🎯 Misiones de hoy</h2><div id="mlist"></div><div class="soon">Se renuevan cada día · 🌋 Pronto: más escenarios 🏝</div><button class="btn ghost" id="misx" type="button">Cerrar</button></div></div><div class="ov dim hide" id="sum"><div class="card mc"><h2 id="sT">Resumen</h2><div class="big" id="sM">0 m</div><div id="sB" class="badge hide">¡Nuevo récord!</div><div class="grid"><div class="stat"><b id="sS">0</b><span>Estrellas</span></div><div class="stat"><b id="sTm">0:00</b><span>Tiempo</span></div></div><div id="sMi" class="soon"></div><div class="soon">🌋 Pronto: más escenarios 🏝</div><div class="two"><button class="btn ghost" id="sH" type="button">🏠 Inicio</button><button class="btn" id="sR" type="button">↻ Otra vez</button></div><button class="btn alt" id="sSh" type="button">📤 Compartir</button></div></div><div id="toast2" class="hide"></div><div class="ov dim hide" id="howp"><div class="card"><h2>Cómo jugar</h2><p><b>Toca</b> para saltar y esquivar.</p><p>Recoge los <b>♥</b> para ganar vidas (hasta 6).</p><p><b>Sube 1000 m</b> para pasar a planeo; después sube otros 1000 m para escalar.</p><button class="btn" id="howok" type="button">Entendido</button></div></div><div class="ov dim hide" id="shop"><div class="card"><h2>Tienda</h2><div class="sub">¡Todo gratis por ahora! Toca uno y se pone solo.</div><div id="shopl"></div><button class="btn ghost" id="shopx" type="button">Volver</button></div></div><div class="ov dim hide" id="editor"><div class="card"><h2>Mi personaje</h2><canvas id="pv" width="400" height="460"></canvas><div id="opts"></div><div class="two"><button class="btn ghost" id="rand" type="button">Aleatorio</button><button class="btn" id="save" type="button">Guardar</button></div></div></div><div class="ov dim hide" id="ovx"><h2 id="ovT">Caíste…</h2><div class="card"><div class="sub">METROS</div><b id="ovScore">0</b><div class="sub" id="ovLine"></div></div><button class="btn" id="bRetry" type="button">↻ Reintentar</button></div><div class="ov dim hide" id="over"><div class="card"><h2>Caíste…</h2><div class="big" id="oa">0 m</div><div id="rank"></div><div id="nb" class="badge hide">¡Nuevo récord!</div><div class="grid"><div class="stat"><b id="os">0</b><span>Estrellas</span></div><div class="stat"><b id="ob">0 m</b><span>Mejor altura</span></div><div class="stat" style="grid-column:span 2"><b id="ostar">0</b><span>Mejores estrellas</span></div></div><div class="two"><button class="btn ghost" id="tomenu" type="button">Menú</button><button class="btn" id="again" type="button">Levantarse</button></div></div></div></div><script>(function(){"use strict";
 function makeBase(){
 
 var $=function(i){return document.getElementById(i)};
@@ -266,7 +275,7 @@ var best=load("sm_best",0),bestStars=load("sm_beststars",0),plane=null,planeT=8,
 var cfg=Object.assign({skin:"#e8b48a",hair:"#2b1b14",style:0,shirt:"#e5483b",pants:"#2f3e6b",bag:true},load("sm_char",{}));
 function rnd(a,b){return a+Math.random()*(b-a)}
 var state="menu",dist=0,v=380,hero,obs=[],stars=[],nextSp=0,got=0,lives=3,inv=0,flash=0,toast="",toastT=0,shake=0,held=false,done={},mute=false,edOpen=false,parts=[],dtm=0,lastL=-1,lvl=1,combo=0,comboT=0,pops=[],banner=null,bq=[],recDone=true,lvFx=0,nextH=300;
-function show(id){["menu","howp","editor","over"].forEach(function(x){$(x).classList.toggle("hide",x!==id)});edOpen=id==="editor";var hv=(id==="menu"||id==="editor"||id==="howp")?"hidden":"visible";$("hud").style.visibility=hv;$("prog").style.visibility=hv}
+function show(id){["menu","howp","editor","over","shop"].forEach(function(x){$(x).classList.toggle("hide",x!==id)});edOpen=id==="editor";var hv=(id==="menu"||id==="editor"||id==="howp"||id==="shop")?"hidden":"visible";$("hud").style.visibility=hv;$("prog").style.visibility=hv}
 function stats(){$("cb").textContent="Récord: "+best+" m";$("cs").textContent="★ Récord: "+bestStars}
 /* audio */
 var ac=null;
@@ -358,7 +367,7 @@ if(o.bag){c.fillStyle=lg(c,-46,0,-16,0,[[0,"#c9861c"],[.6,"#f2b134"],[1,"#f7c862
 c.fillStyle="#b9731a";rr(-44,-108,22,22,6,c);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=1.5;c.beginPath();c.moveTo(-44,-122);c.lineTo(-18,-122);c.stroke();
 c.fillStyle=lg(c,0,-154,0,-142,[[0,"#5b9bff"],[1,"#2f62c9"]]);rr(-48,-154,34,13,6.5,c);c.fill()}
 c.fillStyle=lg(c,-20,0,20,0,[[0,sh(sf,-.28)],[.55,sf],[1,sh(sf,.14)]]);rr(-20,-142,40,80,14,c);c.fill();
-c.fillStyle=sh(sk,-.16);rr(-5,-158,14,20,5,c);c.fill();
+if(o.fx&&window.ACC1)ACC1(c,o);c.fillStyle=sh(sk,-.16);rr(-5,-158,14,20,5,c);c.fill();
 c.strokeStyle=sh(sf,-.34);c.lineWidth=5;c.beginPath();c.arc(2,-142,11,.08*Math.PI,.92*Math.PI);c.stroke();
 c.fillStyle="rgba(255,255,255,.9)";c.beginPath();c.moveTo(-5,-98);c.lineTo(5,-116);c.lineTo(9,-109);c.lineTo(12,-113);c.lineTo(19,-98);c.closePath();c.fill();
 c.fillStyle=lg(c,-20,0,20,0,[[0,sh(o.pants,-.3)],[.55,o.pants],[1,sh(o.pants,.1)]]);rr(-20,-74,40,20,7,c);c.fill();
@@ -398,7 +407,7 @@ c.strokeStyle="rgba(0,0,0,.2)";c.lineWidth=1.5;c.beginPath();c.moveTo(-1,-200);c
 c.fillStyle=sh(hc,-.3);c.beginPath();c.arc(-1,-200,3.2,0,7);c.fill();
 c.fillStyle=sh(hc,-.38);c.beginPath();c.moveTo(12,-178);c.bezierCurveTo(30,-179,43,-176,46,-171);c.bezierCurveTo(36,-173,24,-174,12,-174);c.closePath();c.fill();
 c.fillStyle=lg(c,0,-184,0,-175,[[0,sh(hc,.22)],[1,sh(hc,-.02)]]);c.beginPath();c.moveTo(10,-182);c.bezierCurveTo(28,-183,42,-179,46,-172);c.bezierCurveTo(38,-176,24,-177,10,-177);c.closePath();c.fill()}
-c.restore();
+if(o.fx&&window.ACC2)ACC2(c,o,t);c.restore();
 c.restore()}
 function obsDraw(o,t){ctx.save();ctx.translate(o.x,0);ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(0,3,o.w*.6,7,0,0,7);ctx.fill();
 var w=o.w,h=o.h,i;
@@ -613,10 +622,16 @@ var OPT=[["Piel","skin",["#f6d5b8","#e8b48a","#c68a5c","#9a643b","#5e3a24"]],["C
 var pv=$("pv"),pc=pv.getContext("2d");
 function build(){var h="";OPT.forEach(function(o,i){h+='<div class="row"><b>'+o[0]+'</b><div class="opts">';o[2].forEach(function(x,j){var val=o[1]==="style"?j:x,on=cfg[o[1]]===val;h+=o[1]==="style"?'<button type="button" class="pill'+(on?" on":"")+'" data-k="'+o[1]+'" data-v="'+j+'">'+x+'</button>':'<button type="button" class="sw'+(on?" on":"")+'" style="background:'+x+'" data-k="'+o[1]+'" data-v="'+x+'" aria-label="color"></button>'});h+="</div></div>"});
 h+='<div class="row"><b>Mochila</b><div class="opts"><button type="button" class="pill'+(cfg.bag?" on":"")+'" data-k="bag" data-v="1">Con mochila</button><button type="button" class="pill'+(!cfg.bag?" on":"")+'" data-k="bag" data-v="0">Sin mochila</button></div></div>';$("opts").innerHTML=h}
-$("opts").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.dataset.k,x=b.dataset.v;cfg[k]=k==="style"?+x:k==="bag"?x==="1":x;build();tone(600,.08,"sine",.08)});
-$("rand").onclick=function(){OPT.forEach(function(o){var n=o[2].length,r=Math.floor(Math.random()*n);cfg[o[1]]=o[1]==="style"?r:o[2][r]});cfg.bag=Math.random()<.6;build();tone(520,.12,"triangle",.1,1.4)};
-$("save").onclick=function(){save("sm_char",cfg);tone(880,.15,"sine",.1,1.5);show("menu")};
+$("opts").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.dataset.k,x=b.dataset.v;cfg.fx="";cfg[k]=k==="style"?+x:k==="bag"?x==="1":x;build();tone(600,.08,"sine",.08)});
+$("rand").onclick=function(){cfg.fx="";OPT.forEach(function(o){var n=o[2].length,r=Math.floor(Math.random()*n);cfg[o[1]]=o[1]==="style"?r:o[2][r]});cfg.bag=Math.random()<.6;build();tone(520,.12,"triangle",.1,1.4)};
+$("save").onclick=function(){save("sm_char",cfg);dispatchEvent(new Event("smchar"));tone(880,.15,"sine",.1,1.5);show("menu")};
 $("edit").onclick=function(){AC();build();show("editor")};
+var SHOP=[{n:"Normal",p:{skin:"#e8b48a",hair:"#2b1b14",style:0,shirt:"#e5483b",pants:"#2f3e6b",bag:true,fx:""}},{n:"El Chavito",p:{skin:"#e0a878",hair:"#3a2418",style:0,shirt:"#d93a34",pants:"#2f5fb3",bag:false,fx:"chavo"}},{n:"Feidy",p:{skin:"#e8b48a",hair:"#2fe08a",style:0,shirt:"#1d1d22",pants:"#3b4252",bag:false,fx:"feid"}}];
+function shopBuild(){var h="";SHOP.forEach(function(x,i){var on=(cfg.fx||"")===x.p.fx&&(!x.p.fx||cfg.shirt===x.p.shirt);h+='<button type="button" class="sc'+(on?" on":"")+'" data-i="'+i+'"><canvas width="240" height="300"></canvas><b>'+x.n+'</b><span>'+(on?"✔ Puesto":"GRATIS")+'</span></button>'});
+$("shopl").innerHTML=h;var cs=$("shopl").querySelectorAll("canvas");SHOP.forEach(function(x,i){var g=cs[i].getContext("2d");g.setTransform(2,0,0,2,0,0);g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(60,138,32,6,0,0,7);g.fill();g.save();g.translate(58,134);g.scale(.62,.62);drawHero(g,x.p,0,false,false,0);g.restore()})}
+$("shopl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var x=SHOP[+b.dataset.i];Object.assign(cfg,{fx:""},x.p);save("sm_char",cfg);dispatchEvent(new Event("smchar"));tone(880,.15,"sine",.1,1.5);try{SFX.cheer()}catch(er){}shopBuild();setTimeout(function(){show("menu")},700)});
+$("shopb").onclick=function(){AC();shopBuild();show("shop")};$("shopx").onclick=function(){show("menu")};
+
 function drawPreview(t){animT=t;pc.setTransform(2,0,0,2,0,0);pc.clearRect(0,0,200,230);pc.fillStyle="rgba(0,0,0,.15)";pc.beginPath();pc.ellipse(100,205,50,9,0,0,7);pc.fill();pc.save();pc.translate(96,203);pc.scale(1.05,1.05);drawHero(pc,cfg,Math.sin(t*4)*.55,false,false,Math.cos(t*4));pc.restore()}
 
 function press(){if(state==='play')jump()}
@@ -662,6 +677,7 @@ function sfxWings(){SFX.wings()}
 /* ---------- personaje del jugador (mismos datos que el juego principal) ---------- */
 var cfg={skin:"#e8b48a",hair:"#2b1b14",style:0,shirt:"#e5483b",pants:"#2f3e6b",bag:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('sm_char')||'{}'))}catch(e){}
+addEventListener('smchar',function(){try{Object.assign(cfg,{fx:''},JSON.parse(localStorage.getItem('sm_char')||'{}'))}catch(e){}});
 
 /* ---------- cielo y fondo ---------- */
 var SKY=[['#6fb1ec','#d3e9f8'],['#f0845c','#ffd9a3'],['#1d1848','#5a47a3']];
@@ -712,7 +728,7 @@ if(o.bag){c.fillStyle=lg(c,-46,0,-16,0,[[0,"#c9861c"],[.6,"#f2b134"],[1,"#f7c862
 c.fillStyle="#b9731a";rrh(-44,-108,22,22,6,c);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=1.5;c.beginPath();c.moveTo(-44,-122);c.lineTo(-18,-122);c.stroke();
 c.fillStyle=lg(c,0,-154,0,-142,[[0,"#5b9bff"],[1,"#2f62c9"]]);rrh(-48,-154,34,13,6.5,c);c.fill()}
 c.fillStyle=lg(c,-20,0,20,0,[[0,sh(sf,-.28)],[.55,sf],[1,sh(sf,.14)]]);rrh(-20,-142,40,80,14,c);c.fill();
-c.fillStyle=sh(sk,-.16);rrh(-5,-158,14,20,5,c);c.fill();
+if(o.fx&&window.ACC1)ACC1(c,o);c.fillStyle=sh(sk,-.16);rrh(-5,-158,14,20,5,c);c.fill();
 c.strokeStyle=sh(sf,-.34);c.lineWidth=5;c.beginPath();c.arc(2,-142,11,.08*Math.PI,.92*Math.PI);c.stroke();
 c.fillStyle="rgba(255,255,255,.9)";c.beginPath();c.moveTo(-5,-98);c.lineTo(5,-116);c.lineTo(9,-109);c.lineTo(12,-113);c.lineTo(19,-98);c.closePath();c.fill();
 c.fillStyle=lg(c,-20,0,20,0,[[0,sh(o.pants,-.3)],[.55,o.pants],[1,sh(o.pants,.1)]]);rrh(-20,-74,40,20,7,c);c.fill();
@@ -752,7 +768,7 @@ c.strokeStyle="rgba(0,0,0,.2)";c.lineWidth=1.5;c.beginPath();c.moveTo(-1,-200);c
 c.fillStyle=sh(hc,-.3);c.beginPath();c.arc(-1,-200,3.2,0,7);c.fill();
 c.fillStyle=sh(hc,-.38);c.beginPath();c.moveTo(12,-178);c.bezierCurveTo(30,-179,43,-176,46,-171);c.bezierCurveTo(36,-173,24,-174,12,-174);c.closePath();c.fill();
 c.fillStyle=lg(c,0,-184,0,-175,[[0,sh(hc,.22)],[1,sh(hc,-.02)]]);c.beginPath();c.moveTo(10,-182);c.bezierCurveTo(28,-183,42,-179,46,-172);c.bezierCurveTo(38,-176,24,-177,10,-177);c.closePath();c.fill()}
-c.restore();
+if(o.fx&&window.ACC2)ACC2(c,o,t);c.restore();
 c.restore()}
 
 /* héroe rotado sobre su centro, con alas opcionales (colores del jugador) */
@@ -1162,6 +1178,7 @@ function sfxWings(){SFX.wings()}
 /* ---------- personaje del jugador (mismos datos que el juego principal) ---------- */
 var cfg={skin:"#e8b48a",hair:"#2b1b14",style:0,shirt:"#e5483b",pants:"#2f3e6b",bag:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('sm_char')||'{}'))}catch(e){}
+addEventListener('smchar',function(){try{Object.assign(cfg,{fx:''},JSON.parse(localStorage.getItem('sm_char')||'{}'))}catch(e){}});
 
 /* ---------- estado ---------- */
 var XB=null,carry=null;
@@ -1224,7 +1241,7 @@ if(o.bag){c.fillStyle=lg(c,-46,0,-16,0,[[0,"#c9861c"],[.6,"#f2b134"],[1,"#f7c862
 c.fillStyle="#b9731a";rrh(-44,-108,22,22,6,c);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=1.5;c.beginPath();c.moveTo(-44,-122);c.lineTo(-18,-122);c.stroke();
 c.fillStyle=lg(c,0,-154,0,-142,[[0,"#5b9bff"],[1,"#2f62c9"]]);rrh(-48,-154,34,13,6.5,c);c.fill()}
 c.fillStyle=lg(c,-20,0,20,0,[[0,sh(sf,-.28)],[.55,sf],[1,sh(sf,.14)]]);rrh(-20,-142,40,80,14,c);c.fill();
-c.fillStyle=sh(sk,-.16);rrh(-5,-158,14,20,5,c);c.fill();
+if(o.fx&&window.ACC1)ACC1(c,o);c.fillStyle=sh(sk,-.16);rrh(-5,-158,14,20,5,c);c.fill();
 c.strokeStyle=sh(sf,-.34);c.lineWidth=5;c.beginPath();c.arc(2,-142,11,.08*Math.PI,.92*Math.PI);c.stroke();
 c.fillStyle="rgba(255,255,255,.9)";c.beginPath();c.moveTo(-5,-98);c.lineTo(5,-116);c.lineTo(9,-109);c.lineTo(12,-113);c.lineTo(19,-98);c.closePath();c.fill();
 c.fillStyle=lg(c,-20,0,20,0,[[0,sh(o.pants,-.3)],[.55,o.pants],[1,sh(o.pants,.1)]]);rrh(-20,-74,40,20,7,c);c.fill();
@@ -1264,7 +1281,7 @@ c.strokeStyle="rgba(0,0,0,.2)";c.lineWidth=1.5;c.beginPath();c.moveTo(-1,-200);c
 c.fillStyle=sh(hc,-.3);c.beginPath();c.arc(-1,-200,3.2,0,7);c.fill();
 c.fillStyle=sh(hc,-.38);c.beginPath();c.moveTo(12,-178);c.bezierCurveTo(30,-179,43,-176,46,-171);c.bezierCurveTo(36,-173,24,-174,12,-174);c.closePath();c.fill();
 c.fillStyle=lg(c,0,-184,0,-175,[[0,sh(hc,.22)],[1,sh(hc,-.02)]]);c.beginPath();c.moveTo(10,-182);c.bezierCurveTo(28,-183,42,-179,46,-172);c.bezierCurveTo(38,-176,24,-177,10,-177);c.closePath();c.fill()}
-c.restore();
+if(o.fx&&window.ACC2)ACC2(c,o,t);c.restore();
 c.restore()}
 
 /* héroe rotado sobre su centro, con alas opcionales (colores del jugador) */
@@ -1581,6 +1598,21 @@ var t2=0;function toast2(x){var e=$('toast2');e.textContent=x;e.classList.remove
 function mtr(){return cur===base?base.m():cur.G.m}
 var pk='',pm=0,ps=0,runT=0,deadT=0,sumUp=false,lastTh=-1,runMis=0;
 function chkMis(){MIS.forEach(function(m){if(!dl.ok[m.k]&&dl[m.k]>=m.n){dl.ok[m.k]=1;runMis++;SFX.cheer();toast2('🎯 ¡Misión cumplida!')}})}
+
+window.ACC1=function(c,o){if(o.fx==='chavo'){c.save();c.beginPath();c.roundRect?c.roundRect(-20,-142,40,80,14):c.rect(-20,-142,40,80);c.clip();c.fillStyle="rgba(255,255,255,.9)";for(var y=-134;y<-72;y+=16)c.fillRect(-22,y,44,7);c.restore()}
+else if(o.fx==='feid'){c.strokeStyle="#ffcf3a";c.lineWidth=2.6;c.beginPath();c.moveTo(-8,-141);c.quadraticCurveTo(4,-112,16,-141);c.stroke();c.fillStyle="#ffcf3a";c.beginPath();c.arc(4,-121,5,0,7);c.fill();c.fillStyle="#fff7c0";c.beginPath();c.arc(3,-123,1.6,0,7);c.fill()}};
+window.ACC2=function(c,o,t){if(o.fx==='chavo'){var cap="#d9a33a",dk="#9a6a1f";
+c.fillStyle="rgba(120,60,30,.55)";[[10,-160],[16,-157],[21,-161],[13,-155]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],1.1,0,7);c.fill()});
+c.fillStyle=dk;c.beginPath();c.moveTo(-16,-176);c.lineTo(-4,-176);c.lineTo(-3,-146);c.quadraticCurveTo(-10,-139,-17,-146);c.closePath();c.fill();
+c.fillStyle=cap;c.beginPath();c.moveTo(-27,-168);c.bezierCurveTo(-30,-204,22,-206,27,-178);c.quadraticCurveTo(0,-184,-27,-168);c.closePath();c.fill();
+c.fillStyle="rgba(255,255,255,.25)";c.beginPath();c.ellipse(-4,-193,10,3,-.2,0,7);c.fill();
+c.fillStyle=dk;c.beginPath();c.moveTo(12,-179);c.bezierCurveTo(30,-180,43,-176,46,-171);c.bezierCurveTo(36,-173,24,-174,12,-174);c.closePath();c.fill();
+c.fillStyle=dk;c.beginPath();c.arc(-1,-201,3,0,7);c.fill()}
+else if(o.fx==='feid'){c.save();c.beginPath();c.ellipse(2,-166,24,25.5,0,0,7);c.clip();c.fillStyle="rgba(25,14,10,.42)";c.beginPath();c.ellipse(10,-142,19,12,0,0,7);c.fill();c.restore();
+c.fillStyle="#ffcf3a";c.beginPath();c.arc(-7,-156,2.4,0,7);c.fill();
+c.strokeStyle="#111";c.lineWidth=2.6;c.beginPath();c.moveTo(4,-168);c.lineTo(-22,-171);c.stroke();
+c.fillStyle="rgba(10,10,14,.94)";c.beginPath();c.ellipse(14,-166,9.5,7,0,0,7);c.fill();c.strokeStyle="#111";c.lineWidth=2;c.stroke();
+c.fillStyle="rgba(255,255,255,.55)";c.beginPath();c.ellipse(11,-169,3.4,1.6,-.5,0,7);c.fill()}};
 var lastSv=0;function track(dt){var th=mode==='menu'?0:cur===base?1:cur===pl?2:3;if(th!==lastTh){lastTh=th;SFX.theme(th)}
 if(mode==='play'&&!hold){runT+=dt;var k=cur===base?'b':cur===pl?'p':'e',mt=mtr(),sc=stOf(cur).s;if(k===pk){if(mt>pm&&mt-pm<50)dl.m+=mt-pm;if(sc>ps)dl.s+=sc-ps}pk=k;pm=mt;ps=sc;chkMis();var sv=Math.floor(runT/5);if(sv!==lastSv){lastSv=sv;dsave()}}else if(mode!=='x'&&mode!=='in')pk='';
 var over=mode==='play'&&(cur===base?base.state()==='over':(cur.st()==='over'));
