@@ -300,7 +300,7 @@ function sfxLv(){SFX.lvl()}
 var marks=[[40,"Todos se burlan. Tú sigue."],[130,"Ya se ve la luz."],[260,"Cada caída te hace más fuerte."],[420,"Estás más alto que tus dudas."],[650,"Casi no queda aire. ¡No pares!"],[900,"¡La cima es tuya!"]];
 function burst(x,y,n,c){for(var i=0;i<n;i++)parts.push({x:x,y:y,vx:rnd(-90,90),vy:rnd(-260,-40),l:1,c:c,r:rnd(3,6)})}
 function hud(a){$("alt").textContent=Math.floor(a)+" m";$("lvc").textContent=" · NIVEL "+lvl;if(lastL!==lives){lastL=lives;var h="";h=HRT.hud(3,lives);$("hearts").innerHTML=h}$("stc").textContent="★ "+got;$("progi").style.width=Math.min(100,a/9)+"%"}
-function update(dt){introT+=dt;
+function update(dt){introT+=dt;animT+=dt;
 if(state==="menu"){dist+=dt*260;return}
 if(state!=="play")return;
 var alt=dist/60;v=Math.min(380+alt*.9,760);dist+=v*dt;
