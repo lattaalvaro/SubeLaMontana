@@ -57,6 +57,10 @@ svg{width:1em;height:1em;fill:currentColor;flex:none}
 .search .clear{display:none;color:var(--sub);font-size:20px}
 .search.has .clear{display:block}
 .spacer{flex:1}
+.seg{display:flex;background:#000a;border-radius:500px;padding:3px;gap:2px;flex:none}
+.seg button{padding:7px 14px;border-radius:500px;font-weight:700;font-size:13px;color:var(--sub);white-space:nowrap}
+.seg button:hover{color:#fff}
+.seg button.on{background:#fff;color:#000}
 .pill{display:flex;align-items:center;gap:8px;background:#fff;color:#000;font-weight:700;border-radius:500px;padding:8px 16px;font-size:13px}
 .pill:hover{transform:scale(1.04)}
 .scroll{flex:1;overflow-y:auto;padding:0 24px 32px}
@@ -225,7 +229,9 @@ body:not(.show-video) .video{opacity:0;pointer-events:none;transform:translateY(
   .bar span,.right{display:none}
   .bar input{height:3px}
   .np img{width:44px;height:44px}
-  .top{padding:12px 16px}
+  .top{padding:12px 16px;flex-wrap:wrap}
+  .seg{order:3;width:100%}
+  .seg button{flex:1;padding:8px 6px}
   .search{flex:1}
   .pill{display:none}
   .scroll{padding:0 16px 24px}
@@ -304,6 +310,10 @@ body:not(.show-video) .video{opacity:0;pointer-events:none;transform:translateY(
         <input id="q" type="text" placeholder="¿Qué quieres escuchar?" autocomplete="off" spellcheck="false" aria-label="Buscar música o pegar enlace de YouTube">
         <button type="button" class="clear" id="qClear" aria-label="Borrar"><svg><use href="#i-x"/></svg></button>
       </form>
+      <div class="seg" id="seg" role="group" aria-label="Fuente de música">
+        <button data-src="audius" title="Música gratis sin anuncios (Audius)">Sin anuncios</button>
+        <button data-src="yt" title="Catálogo de YouTube (con anuncios)">YouTube</button>
+      </div>
       <div class="spacer"></div>
       <button class="pill" id="btnSettings"><svg><use href="#i-gear"/></svg>Ajustes</button>
     </div>
@@ -339,7 +349,7 @@ body:not(.show-video) .video{opacity:0;pointer-events:none;transform:translateY(
 <div class="modal" id="mSettings">
   <div class="dialog">
     <h3>Ajustes</h3>
-    <p>Sonora busca música en YouTube sin cuenta ni clave, usando instancias públicas de Piped e Invidious, y reproduce con el reproductor oficial de YouTube.</p>
+    <p>Sonora ofrece dos fuentes: <b>Sin anuncios</b> (catálogo abierto de Audius) y <b>YouTube</b> (búsqueda con instancias públicas de Piped/Invidious y reproductor oficial, que puede mostrar anuncios).</p>
     <label for="apiKey">YouTube Data API v3 key (opcional, más estable)</label>
     <input type="text" id="apiKey" placeholder="AIza…" autocomplete="off">
     <label for="instances">Instancias personalizadas (una por línea, con prefijo piped: o inv:)</label>
@@ -382,6 +392,8 @@ const el = (tag, attrs = {}, ...kids) => {
 const icon = n => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.innerHTML = `<use href="#i-${n}"/>`; return s; };
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
 const thumb = (id, q = "mqdefault") => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
+const isAu = t => !!t && String(t.id).startsWith("au_");
+const artOf = (t, q) => isAu(t) ? (t.art || "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==") : thumb(t.id, q);
 const clean = t => String(t || "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const artistName = a => clean(a).replace(/ - Topic$/, "");
 const store = {
@@ -445,10 +457,41 @@ const firstOk = promises => new Promise((res, rej) => {
   promises.forEach(p => p.then(r => { r && r.length ? res(r) : done(); }, e => { firstErr = firstErr || e; done(); }));
 });
 
+// Audius: catálogo abierto, gratis y sin anuncios. Se reproduce con <audio>.
+const AUDIUS_HOSTS = ["https://api.audius.co", "https://discoveryprovider.audius.co", "https://discoveryprovider2.audius.co", "https://discoveryprovider3.audius.co"];
+let auHost = store.get("auHost", AUDIUS_HOSTS[0]);
+const audiusStream = t => `${auHost}/v1/tracks/${encodeURIComponent(String(t.id).slice(3))}/stream?app_name=sonora`;
+async function searchAudius(q) {
+  const term = q.replace(/\b(mix|m[uú]sica|canciones|hits)\b/gi, " ").replace(/\s+/g, " ").trim();
+  const trending = /^(top|[eé]xitos|nuevo)?$/i.test(term);
+  const path = trending ? "tracks/trending?limit=30" : `tracks/search?query=${encodeURIComponent(term)}&limit=30`;
+  const hosts = [auHost, ...AUDIUS_HOSTS.filter(h => h !== auHost)];
+  let lastErr;
+  for (const h of hosts) {
+    try {
+      const d = await getJSON(`${h}/v1/${path}${path.includes("?") ? "&" : "?"}app_name=sonora`);
+      const list = (d.data || []).filter(i => i.id && i.title && i.is_streamable !== false && i.duration > 0);
+      if (h !== auHost) { auHost = h; store.set("auHost", h); }
+      return list.map(i => ({ id: "au_" + i.id, title: clean(i.title), artist: clean((i.user && (i.user.name || i.user.handle)) || "Audius"), dur: i.duration,
+        art: i.artwork && (i.artwork["480x480"] || i.artwork["150x150"] || i.artwork["1000x1000"]) || "" }));
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("Audius no responde");
+}
+
 const cache = new Map();
 async function searchMusic(q) {
   q = q.trim();
-  if (cache.has(q)) return cache.get(q);
+  const ck = S.source + "|" + q;
+  if (S.source === "audius") {
+    if (cache.has(ck)) return cache.get(ck);
+    const r = await searchAudius(q);
+    if (!r.length) throw new Error("sin resultados");
+    cache.set(ck, r);
+    return r;
+  }
+  q = ck.slice(3);
+  if (cache.has(ck)) return cache.get(ck);
   const key = store.get("apiKey", "");
   const { piped, inv } = getSources();
   let res;
@@ -460,7 +503,7 @@ async function searchMusic(q) {
     ]);
   }
   res = res.slice(0, 30);
-  cache.set(q, res);
+  cache.set(ck, res);
   return res;
 }
 
@@ -491,22 +534,54 @@ const S = {
   shuffle: store.get("shuffle", false), repeat: store.get("repeat", 0), // 0 no · 1 todas · 2 una
   favs: store.get("favs", []), recent: store.get("recent", []),
   vol: store.get("vol", 80), muted: false,
+  source: store.get("source", "audius"),
   view: "home", arg: null, hist: [], libTab: "favs", playing: false
 };
 const isFav = id => S.favs.some(t => t.id === id);
 const save = () => { store.set("favs", S.favs); store.set("recent", S.recent); };
-const slim = t => ({ id: t.id, title: t.title, artist: t.artist, dur: t.dur });
+const slim = t => ({ id: t.id, title: t.title, artist: t.artist, dur: t.dur, art: t.art });
+
+/* ───────────── Motor de reproducción (Audius <audio> / YouTube IFrame) ───────────── */
+const au = new Audio();
+au.preload = "auto";
+const curAu = () => isAu(S.cur);
+let yt = null, ytReady = false, pendingLoad = null, tick = null, errSkips = 0, seeking = false, watchdog = null;
+const eng = {
+  time: () => curAu() ? au.currentTime : (ytReady && yt.getCurrentTime ? yt.getCurrentTime() || 0 : 0),
+  dur: () => curAu() ? (isFinite(au.duration) ? au.duration : 0) : (ytReady && yt.getDuration ? yt.getDuration() || 0 : 0),
+  seek: s => { if (curAu()) au.currentTime = s; else if (ytReady) yt.seekTo(s, true); },
+  play: () => { if (curAu()) au.play().catch(() => {}); else if (ytReady) yt.playVideo(); },
+  pause: () => { if (curAu()) au.pause(); else if (ytReady) yt.pauseVideo(); },
+  load(t) {
+    if (isAu(t)) {
+      pendingLoad = null;
+      if (ytReady) yt.stopVideo();
+      au.src = audiusStream(t);
+      au.play().catch(() => {});
+    } else {
+      au.pause(); au.removeAttribute("src"); au.load();
+      if (ytReady) yt.loadVideoById(t.id); else pendingLoad = t.id;
+    }
+  }
+};
+au.addEventListener("playing", () => { if (!curAu()) return; clearTimeout(watchdog); setPlaying(true); errSkips = 0; startTick(); });
+au.addEventListener("pause", () => { if (curAu() && !au.ended) setPlaying(false); });
+au.addEventListener("ended", () => { if (curAu()) { setPlaying(false); onEnded(); } });
+au.addEventListener("error", () => {
+  if (!curAu() || !au.getAttribute("src")) return;
+  clearTimeout(watchdog); errSkips++;
+  if (errSkips <= 3 && S.queue.length > 1) { toast("No se pudo reproducir esa pista · saltando a la siguiente"); setTimeout(() => next(true), 700); }
+  else { toast("No se pudo reproducir esa pista"); setPlaying(false); }
+});
 
 /* ───────────── Reproductor de YouTube (IFrame API) ───────────── */
-let watchdog = null;
-let yt = null, ytReady = false, pendingLoad = null, tick = null, errSkips = 0, seeking = false;
 window.onYouTubeIframeAPIReady = () => {
   const playerVars = { playsinline: 1, controls: 1, rel: 0, modestbranding: 1 };
   if (location.protocol.startsWith("http")) playerVars.origin = location.origin;
   yt = new YT.Player("yt", {
     width: "100%", height: "100%", playerVars,
     events: {
-      onReady: () => { ytReady = true; applyVol(); if (pendingLoad) { yt.loadVideoById(pendingLoad); pendingLoad = null; } },
+      onReady: () => { ytReady = true; applyVol(); if (pendingLoad && !curAu()) { yt.loadVideoById(pendingLoad); } pendingLoad = null; },
       onStateChange: onState,
       onError: onYtError,
       onAutoplayBlocked: () => { showVideo(true); toast("El navegador bloqueó el autoplay: toca ▶ en el video"); }
@@ -516,6 +591,7 @@ window.onYouTubeIframeAPIReady = () => {
 (() => { const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.async = true; s.onerror = () => toast("No se pudo cargar el reproductor de YouTube. Revisa tu conexión."); document.head.append(s); })();
 
 function onState(e) {
+  if (curAu()) return;
   const st = e.data;
   if (st === 1 || st === 3) clearTimeout(watchdog);
   if (st === 1) { setPlaying(true); errSkips = 0; startTick(); }
@@ -524,6 +600,7 @@ function onState(e) {
   else if (st === 3) startTick();
 }
 function onYtError(e) {
+  if (curAu()) return;
   clearTimeout(watchdog);
   const msg = { 2: "ID de video inválido", 5: "Error del reproductor", 100: "Video no disponible", 101: "El autor no permite reproducirlo aquí", 150: "El autor no permite reproducirlo aquí", 153: "YouTube bloqueó el reproductor: abre esta página desde un servidor (https), no como archivo" }[e.data] || "No se pudo reproducir";
   const code = " (error " + e.data + ")";
@@ -534,8 +611,7 @@ function onYtError(e) {
 function startTick() {
   clearInterval(tick);
   tick = setInterval(() => {
-    if (!ytReady || !yt.getCurrentTime) return;
-    const d = yt.getDuration() || (S.cur && S.cur.dur) || 0, c = yt.getCurrentTime() || 0;
+    const d = eng.dur() || (S.cur && S.cur.dur) || 0, c = eng.time();
     if (seeking) return;
     $("#tCur").textContent = fmt(c);
     if (d) { $("#tDur").textContent = fmt(d); const sk = $("#seek"); sk.value = c / d * 1000; setRange(sk); }
@@ -567,9 +643,9 @@ function playAt(i) {
   const t = S.queue[i];
   if (!t) return;
   S.idx = i; S.cur = t; S.loaded = true;
-  if (ytReady) yt.loadVideoById(t.id); else pendingLoad = t.id;
+  eng.load(t);
   clearTimeout(watchdog);
-  watchdog = setTimeout(() => { if (!S.playing) { showVideo(true); toast(ytReady ? "Si no inicia, toca ▶ en el video" : "El reproductor de YouTube no cargó: revisa tu conexión o bloqueadores"); } }, 6000);
+  watchdog = setTimeout(() => { if (!S.playing && curAu()) toast("La pista tarda en cargar; si no suena, prueba otra"); else if (!S.playing) { showVideo(true); toast(ytReady ? "Si no inicia, toca ▶ en el video" : "El reproductor de YouTube no cargó: revisa tu conexión o bloqueadores"); } }, 6000);
   $("#seek").value = 0; setRange($("#seek"));
   $("#tCur").textContent = "0:00"; $("#tDur").textContent = fmt(t.dur);
   S.recent = [slim(t), ...S.recent.filter(r => r.id !== t.id)].slice(0, 30);
@@ -589,7 +665,7 @@ function next(auto = false) {
 }
 function prev() {
   if (!S.queue.length) return;
-  if (ytReady && yt.getCurrentTime && yt.getCurrentTime() > 3) return yt.seekTo(0, true);
+  if (eng.time() > 3) return eng.seek(0);
   const p = pos() - 1;
   playAt(S.order[p < 0 ? S.order.length - 1 : p]);
 }
@@ -597,8 +673,7 @@ function onEnded() { next(true); }
 function toggle() {
   if (!S.cur) { toast("Busca algo para escuchar"); $("#q").focus(); return; }
   if (!S.loaded) return playAt(S.idx);
-  if (!ytReady) return;
-  S.playing ? yt.pauseVideo() : yt.playVideo();
+  S.playing ? eng.pause() : eng.play();
 }
 function enqueue(t) {
   if (!S.queue.length || !S.loaded) return playList([t], 0);
@@ -616,11 +691,11 @@ function toggleFav(t) {
 function tintFor(seed) { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 45% 28%)`; }
 function updateNP() {
   const t = S.cur; if (!t) return;
-  $("#npImg").src = thumb(t.id); $("#npTitle").textContent = t.title; $("#npArtist").textContent = t.artist;
+  $("#npImg").src = artOf(t); $("#npTitle").textContent = t.title; $("#npArtist").textContent = t.artist;
   $("#npHeart").classList.remove("hidden"); syncHearts();
   if (S.loaded) document.title = `${t.title} · ${t.artist}`;
   $("#main").style.setProperty("--tint", tintFor(t.id));
-  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, artwork: [{ src: thumb(t.id, "hqdefault"), sizes: "480x360", type: "image/jpeg" }] });
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, artwork: [{ src: artOf(t, "hqdefault"), sizes: "480x360" }] });
 }
 function syncHearts() {
   $$(".heart[data-id]").forEach(h => { const on = isFav(h.dataset.id); h.classList.toggle("on", on); h.firstChild.innerHTML = `<use href="#i-heart${on ? "-f" : ""}"/>`; });
@@ -681,7 +756,7 @@ function vHome() {
 const genresGrid = () => el("div", { class: "genres" }, GENRES.map(([n, c, e]) => el("button", { class: "genre", style: `background:${c}`, onclick: () => runSearch(n + " música mix", n) }, n, el("i", {}, e))));
 function card(t, list, i) {
   return el("div", { class: "card", "data-tid": t.id },
-    el("div", { class: "img" }, el("img", { src: thumb(t.id, "hqdefault"), alt: "", loading: "lazy" }),
+    el("div", { class: "img" }, el("img", { src: artOf(t, "hqdefault"), alt: "", loading: "lazy" }),
       el("button", { class: "go", "aria-label": "Reproducir " + t.title, onclick: () => playList(list, i) }, icon("play"))),
     el("b", { title: t.title }, t.title), el("small", {}, t.artist));
 }
@@ -692,7 +767,7 @@ function trackRow(t, i, list, opts = {}) {
     el("div", { class: "n" }, el("span", { class: "num" }, i + 1),
       el("button", { class: "pl", "aria-label": "Reproducir " + t.title, onclick: () => playList(list, i) }, icon("play")),
       el("div", { class: "eq" }, el("i"), el("i"), el("i"))),
-    el("div", { class: "info" }, el("img", { src: thumb(t.id), alt: "", loading: "lazy" }),
+    el("div", { class: "info" }, el("img", { src: artOf(t), alt: "", loading: "lazy" }),
       el("div", { class: "tx" }, el("span", { class: "title" }, t.title), el("span", { class: "artist" }, t.artist))),
     el("div", { class: "acts" },
       el("button", { class: "heart", "data-id": t.id, "aria-label": "Favorito", onclick: e => { e.stopPropagation(); toggleFav(t); } }, icon("heart")),
@@ -718,7 +793,7 @@ let searchToken = 0;
 async function vResults() {
   const { q, label } = S.arg, tok = ++searchToken;
   const title = label || `Resultados para “${q}”`;
-  if (!cache.has(q)) show(el("h1", {}, title), Array.from({ length: 8 }, () => el("div", { class: "skel" })));
+  if (!cache.has(S.source + "|" + q)) show(el("h1", {}, title), Array.from({ length: 8 }, () => el("div", { class: "skel" })));
   try {
     const res = await searchMusic(q);
     if (tok !== searchToken || S.view !== "results") return;
@@ -733,7 +808,7 @@ async function vResults() {
     console.warn(e);
     show(el("h1", {}, title), el("div", { class: "state" },
       el("b", {}, "No pudimos buscar ahora mismo"),
-      el("span", {}, "Las instancias públicas de Piped/Invidious pueden estar saturadas o bloqueadas por tu red. Reintenta, pega un enlace de YouTube o añade una API key en Ajustes."),
+      el("span", {}, S.source === "audius" ? "No hubo resultados o Audius no responde. Prueba otra búsqueda, reintenta o cambia a YouTube." : "Las instancias públicas de Piped/Invidious pueden estar saturadas o bloqueadas por tu red. Reintenta, pega un enlace de YouTube o añade una API key en Ajustes."),
       el("div", {}, el("button", { class: "btn", onclick: () => refreshView() }, "Reintentar"), " ", el("button", { class: "btn ghost", onclick: openSettings }, "Ajustes"))));
   }
 }
@@ -776,7 +851,7 @@ function renderLib() {
   const box = $("#libList"), list = S.libTab === "favs" ? S.favs : S.recent;
   if (!list.length) { box.replaceChildren(el("div", { class: "empty-note" }, S.libTab === "favs" ? "Aquí aparecerán las canciones que marques con ♥." : "Tu historial de reproducción aparecerá aquí.")); return; }
   box.replaceChildren(...list.map((t, i) => el("button", { class: "lib-item" + (S.cur && S.cur.id === t.id ? " playing" : ""), onclick: () => playList(list, i) },
-    el("img", { src: thumb(t.id), alt: "", loading: "lazy" }), el("div", { class: "t" }, el("b", {}, t.title), el("small", {}, t.artist)))));
+    el("img", { src: artOf(t), alt: "", loading: "lazy" }), el("div", { class: "t" }, el("b", {}, t.title), el("small", {}, t.artist)))));
 }
 
 /* ───────────── Eventos ───────────── */
@@ -788,6 +863,17 @@ $("#q").addEventListener("input", e => $("#searchForm").classList.toggle("has", 
 $("#q").addEventListener("focus", () => { if (S.view === "home") go("search"); });
 $("#qClear").onclick = () => { $("#q").value = ""; $("#searchForm").classList.remove("has"); $("#q").focus(); };
 
+function applySource() {
+  $$("#seg button").forEach(b => b.classList.toggle("on", b.dataset.src === S.source));
+  $("#q").placeholder = S.source === "audius" ? "Buscar música sin anuncios" : "Buscar en YouTube o pegar enlace";
+}
+$$("#seg button").forEach(b => b.addEventListener("click", () => {
+  if (S.source === b.dataset.src) return;
+  S.source = b.dataset.src; store.set("source", S.source); applySource();
+  if (S.view === "results") refreshView(true);
+  else if ($("#q").value.trim()) runSearch($("#q").value);
+  toast(S.source === "audius" ? "Fuente: Audius (sin anuncios)" : "Fuente: YouTube (puede incluir anuncios)");
+}));
 $("#bPlay").onclick = toggle;
 $("#bNext").onclick = () => next(false);
 $("#bPrev").onclick = prev;
@@ -804,13 +890,14 @@ $("#bShuffle").onclick = () => { S.shuffle = !S.shuffle; applyModes(); if (S.vie
 $("#bRepeat").onclick = () => { S.repeat = (S.repeat + 1) % 3; applyModes(); };
 
 const seek = $("#seek");
-seek.addEventListener("input", () => { seeking = true; setRange(seek); const d = (ytReady && yt.getDuration()) || (S.cur && S.cur.dur) || 0; $("#tCur").textContent = fmt(seek.value / 1000 * d); });
-seek.addEventListener("change", () => { const d = ytReady && yt.getDuration(); if (d) yt.seekTo(seek.value / 1000 * d, true); seeking = false; });
+seek.addEventListener("input", () => { seeking = true; setRange(seek); const d = eng.dur() || (S.cur && S.cur.dur) || 0; $("#tCur").textContent = fmt(seek.value / 1000 * d); });
+seek.addEventListener("change", () => { const d = eng.dur(); if (d) eng.seek(seek.value / 1000 * d); seeking = false; });
 
 const vol = $("#vol");
 function applyVol() {
   vol.value = S.muted ? 0 : S.vol; setRange(vol);
   $("#bMute").innerHTML = `<svg><use href="#i-${S.muted || S.vol == 0 ? "mute" : "vol"}"/></svg>`;
+  au.volume = S.vol / 100; au.muted = S.muted;
   if (ytReady) { yt.setVolume(S.vol); S.muted ? yt.mute() : yt.unMute(); }
 }
 vol.addEventListener("input", () => { S.vol = +vol.value; S.muted = false; store.set("vol", S.vol); applyVol(); });
@@ -831,8 +918,8 @@ document.addEventListener("keydown", e => {
 });
 
 if ("mediaSession" in navigator) {
-  [["play", () => yt && yt.playVideo()], ["pause", () => yt && yt.pauseVideo()], ["previoustrack", prev], ["nexttrack", () => next(false)],
-   ["seekto", d => yt && d.seekTime != null && yt.seekTo(d.seekTime, true)]].forEach(([a, f]) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} });
+  [["play", () => eng.play()], ["pause", () => eng.pause()], ["previoustrack", prev], ["nexttrack", () => next(false)],
+   ["seekto", d => d.seekTime != null && eng.seek(d.seekTime)]].forEach(([a, f]) => { try { navigator.mediaSession.setActionHandler(a, f); } catch {} });
 }
 
 /* Modales */
@@ -853,7 +940,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal.o
 if (location.protocol === "file:") setTimeout(() => toast("Abre esta página desde https://lattaalvaro.github.io/SubeLaMontana/Appmusic.html: YouTube no reproduce desde archivos locales"), 800);
 
 /* Inicio */
-setRange(seek); applyModes(); applyVol(); renderLib(); go("home", null, false);
+applySource(); setRange(seek); applyModes(); applyVol(); renderLib(); go("home", null, false);
 if (S.recent.length) { S.cur = S.recent[0]; S.queue = [S.cur]; S.order = [0]; S.idx = 0; updateNP(); $("#tDur").textContent = fmt(S.cur.dur); }
 })();
 </script>
