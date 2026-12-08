@@ -498,6 +498,7 @@ const save = () => { store.set("favs", S.favs); store.set("recent", S.recent); }
 const slim = t => ({ id: t.id, title: t.title, artist: t.artist, dur: t.dur });
 
 /* ───────────── Reproductor de YouTube (IFrame API) ───────────── */
+let watchdog = null;
 let yt = null, ytReady = false, pendingLoad = null, tick = null, errSkips = 0, seeking = false;
 window.onYouTubeIframeAPIReady = () => {
   const playerVars = { playsinline: 1, controls: 1, rel: 0, modestbranding: 1 };
@@ -507,7 +508,8 @@ window.onYouTubeIframeAPIReady = () => {
     events: {
       onReady: () => { ytReady = true; applyVol(); if (pendingLoad) { yt.loadVideoById(pendingLoad); pendingLoad = null; } },
       onStateChange: onState,
-      onError: onYtError
+      onError: onYtError,
+      onAutoplayBlocked: () => { showVideo(true); toast("El navegador bloqueó el autoplay: toca ▶ en el video"); }
     }
   });
 };
@@ -515,16 +517,19 @@ window.onYouTubeIframeAPIReady = () => {
 
 function onState(e) {
   const st = e.data;
+  if (st === 1 || st === 3) clearTimeout(watchdog);
   if (st === 1) { setPlaying(true); errSkips = 0; startTick(); }
   else if (st === 2) setPlaying(false);
   else if (st === 0) { setPlaying(false); onEnded(); }
   else if (st === 3) startTick();
 }
 function onYtError(e) {
+  clearTimeout(watchdog);
   const msg = { 2: "ID de video inválido", 5: "Error del reproductor", 100: "Video no disponible", 101: "El autor no permite reproducirlo aquí", 150: "El autor no permite reproducirlo aquí", 153: "YouTube bloqueó el reproductor: abre esta página desde un servidor (https), no como archivo" }[e.data] || "No se pudo reproducir";
+  const code = " (error " + e.data + ")";
   errSkips++;
-  if (e.data !== 153 && errSkips <= 3 && S.queue.length > 1) { toast(msg + " · saltando a la siguiente"); setTimeout(() => next(true), 700); }
-  else { toast(msg); setPlaying(false); }
+  if (e.data !== 153 && errSkips <= 3 && S.queue.length > 1) { toast(msg + code + " · saltando a la siguiente"); setTimeout(() => next(true), 700); }
+  else { toast(msg + code); showVideo(true); setPlaying(false); }
 }
 function startTick() {
   clearInterval(tick);
@@ -563,6 +568,8 @@ function playAt(i) {
   if (!t) return;
   S.idx = i; S.cur = t; S.loaded = true;
   if (ytReady) yt.loadVideoById(t.id); else pendingLoad = t.id;
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => { if (!S.playing) { showVideo(true); toast(ytReady ? "Si no inicia, toca ▶ en el video" : "El reproductor de YouTube no cargó: revisa tu conexión o bloqueadores"); } }, 6000);
   $("#seek").value = 0; setRange($("#seek"));
   $("#tCur").textContent = "0:00"; $("#tDur").textContent = fmt(t.dur);
   S.recent = [slim(t), ...S.recent.filter(r => r.id !== t.id)].slice(0, 30);
@@ -842,6 +849,8 @@ $("#pGo").onclick = doPaste;
 $("#pasteUrl").addEventListener("keydown", e => e.key === "Enter" && doPaste());
 $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal.open").forEach(m => m.classList.remove("open")); });
+
+if (location.protocol === "file:") setTimeout(() => toast("Abre esta página desde https://lattaalvaro.github.io/SubeLaMontana/Appmusic.html: YouTube no reproduce desde archivos locales"), 800);
 
 /* Inicio */
 setRange(seek); applyModes(); applyVol(); renderLib(); go("home", null, false);
