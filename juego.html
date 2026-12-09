@@ -667,13 +667,13 @@ return{update:update,draw:function(t){var tt=t==null?animT:t;draw(tt);if(edOpen)
 
 function makeEsc(){
 var cv=document.getElementById('c'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
-var W=480,H=800,SC=1,DPR=1,TAU=Math.PI*2,PX=0,PY=520,A=.2;
+var W=480,H=800,ZM=.8,SC=1,DPR=1,TAU=Math.PI*2,PX=0,PY=520,A=.2;
 function $(i){return document.getElementById(i)}
 function resize(){
   var ww=innerWidth,wh=innerHeight,cw=Math.min(ww,wh*.62);
   wrap.style.width=cw+'px';DPR=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.round(cw*DPR);cv.height=Math.round(wh*DPR);SC=wh/H;W=cw/SC;PX=W*.5;
-  document.documentElement.style.setProperty('--u',SC+'px');
+  cv.width=Math.round(cw*DPR);cv.height=Math.round(wh*DPR);H=800/ZM;SC=wh/H;W=cw/SC;PX=W*.5;PY=Math.round(H*.65);HY=Math.round(H*.7);
+  document.documentElement.style.setProperty('--u',(wh/800)+'px');
 }
 addEventListener('resize',resize);resize();
 
@@ -945,7 +945,7 @@ function drawStar(x,y,t,ph){ctx.save();ctx.translate(x,y+Math.sin(t*2.2+ph)*3);c
 
 /* ---------- estado ---------- */
 var st='land',tt=0,animT=0,shake=0,flash=0,best=+localStorage.getItem('es_bestm')||0;
-var WW=64,HY=560,JD=.3,FO=77*HS,LVM=60,R0=1.3;
+var WW=64,HY=Math.round(H*.7),JD=.3,FO=77*HS,LVM=60,R0=1.3;
 var G={fold:false,cam:0,stars:0,lives:3,inv:0,m:0,lvl:1,msg:'',msgT:0,banner:null,side:1,from:1,jt:JD,queued:false,sp:0,ramp:0,dead:false,nextRock:2.2,genY:380,lw:-80,hint:0,nextMsg:25,vy:0,fx:0,fy:0,fvx:0,fa:0,td:false,skidT:0};
 var XB=null;
 var haz=[],rocks=[],stars=[],dust=[],plane=null,planeT=5,clouds=[];
@@ -1190,13 +1190,13 @@ return{update:update,draw:draw,press:press,AC:AC,setMute:function(v){mute=v},ret
 
 function makePl(){
 var cv=document.getElementById('c'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
-var W=480,H=800,SC=1,DPR=1,TAU=Math.PI*2,PX=0,PY=520,A=.2;
+var W=480,H=800,ZM=.8,SC=1,DPR=1,TAU=Math.PI*2,PX=0,PY=520,A=.2;
 function $(i){return document.getElementById(i)}
 function resize(){
   var ww=innerWidth,wh=innerHeight,cw=Math.min(ww,wh*.62);
   wrap.style.width=cw+'px';DPR=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.round(cw*DPR);cv.height=Math.round(wh*DPR);SC=wh/H;W=cw/SC;PX=W*.5;
-  document.documentElement.style.setProperty('--u',SC+'px');
+  cv.width=Math.round(cw*DPR);cv.height=Math.round(wh*DPR);H=800/ZM;SC=wh/H;W=cw/SC;PX=W*.5;PY=Math.round(H*.65);
+  document.documentElement.style.setProperty('--u',(wh/800)+'px');
 }
 addEventListener('resize',resize);resize();
 
@@ -1655,13 +1655,13 @@ return{update:update,draw:draw,press:press,AC:AC,setMute:function(v){mute=v},ret
 /* ===================== ESCENARIO 4: PLANICIE VOLCÁNICA ===================== */
 function makeVol(K){
 var cv=document.getElementById('c'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
-var W=480,H=800,SC=1,DPR=1,TAU=Math.PI*2;
+var W=480,H=800,ZM=.8,SC=1,DPR=1,TAU=Math.PI*2;
 function $(i){return document.getElementById(i)}
 function resize(){
   var ww=innerWidth,wh=innerHeight,cw=Math.min(ww,wh*.62);
   wrap.style.width=cw+'px';DPR=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.round(cw*DPR);cv.height=Math.round(wh*DPR);SC=wh/H;W=cw/SC;
-  document.documentElement.style.setProperty('--u',SC+'px');
+  cv.width=Math.round(cw*DPR);cv.height=Math.round(wh*DPR);H=800/ZM;SC=wh/H;W=cw/SC;GY=Math.round(H*.7);LY=GY+112;FYC=GY+109;
+  document.documentElement.style.setProperty('--u',(wh/800)+'px');
 }
 addEventListener('resize',resize);resize();
 
@@ -1680,7 +1680,7 @@ var ac=null;function AC(){ac=SFX.ctx()}
 var mute=false;
 
 /* ---------- constantes y estado ---------- */
-var GY=560,LY=672,HW=17,HH=118,GRAV=2500,JV=900,JV2=820,LVM=100,PXM=50,TARR=5.8,FYC=669,FT=.48;
+var GY=Math.round(H*.7),LY=GY+112,HW=17,HH=118,GRAV=2500,JV=900,JV2=820,LVM=100,PXM=50,TARR=5.8,FYC=GY+109,FT=.48;
 var MSGS=['¡Salta sobre la lava!','¡Qué calor!','¡No te quemes!','¡Vas muy bien!','¡Eres una cabra volcánica!'];
 var SUBS=['¡MÁS RÁPIDO!','¡MÁS LAVA!','¡BOLAS DE FUEGO!','¡CUIDADO!','¡INFIERNO!','¡LEYENDA!'];
 var STAND={fh:[14,-82],bh:[14,-82],ff:[0,-6],bf:[0,-6]},UPP={fh:[20,-62],bh:[8,-60],ff:[12,-12],bf:[-2,-8]},CEL={fh:[28,-190],bh:[14,-186],ff:[10,-6],bf:[-8,-6]},FALL={fh:[26,-124],bh:[14,-112],ff:[12,-30],bf:[-8,-16]};
@@ -1688,7 +1688,7 @@ var st='idle',tt=0,T=0,shake=0,flash=0,XB=null,best=+localStorage.getItem('vo_be
 var G={stars:0,lives:3,m:0,lvl:1,dead:false,inv:0,msg:'',msgT:0,banner:null,hint:0,nextMsg:25,nextH:100,dj:false};
 var F={};
 var dist=28,fy=GY,vy=0,onG=true,jumps=0,coy=0,flipT=0,camX=0,offY=0,D0=0,genX=0,fireT=0,lastP='',safe={x:28,top:GY};
-var segs=[],obs=[],items=[],parts=[],dd=null,hudK='';
+var segs=[],obs=[],items=[],decos=[],parts=[],dd=null,hudK='';
 function hx(){return W*.3}
 
 /* ---------- partículas ---------- */
@@ -1698,8 +1698,8 @@ function stepParts(dt){parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+
 
 /* ---------- terreno ---------- */
 function addSeg(x0,x1,top,k){var s={x0:x0,x1:x1,top:top,k:k,sd:Math.floor(Math.random()*900)};segs.push(s);return s}
-function starArc(x,top){for(var i=0;i<3;i++)items.push({k:'star',x:x+(i-1)*58,y:top-(i===1?168:118),got:false,ph:Math.random()*6})}
-function starsOver(x,g){for(var i=0;i<3;i++)items.push({k:'star',x:x+g*(i+1)/4,y:GY-(i===1?170:120),got:false,ph:Math.random()*6})}
+function starArc(x,top){items.push({k:'star',x:x,y:top-168,got:false,ph:Math.random()*6})}
+function starsOver(x,g){items.push({k:'star',x:x+g/2,y:GY-170,got:false,ph:Math.random()*6})}
 function vAt(m){return Math.min(300+m*.26,560)}
 function place(s,pad){
   var m=s.x0/PXM,v=vAt(m),gap=v*.72+190,px=s.x0+pad;
@@ -1709,7 +1709,9 @@ function place(s,pad){
     if(m>=150&&Math.random()<.28)obs.push({k:'boulder',x:px,y:s.top,r:27,roll:false,rot:0,seg:s});
     else{obs.push({k:'rock',x:px,y:s.top,w:46,h:50});starArc(px,s.top)}
     px+=gap+rnd(0,150)}}
-function flat(len,pad){var s=addSeg(genX,genX+len,GY,'ground');genX+=len;place(s,pad);return s}
+function flat(len,pad){var s=addSeg(genX,genX+len,GY,'ground');genX+=len;place(s,pad);
+  if(len>=300&&s.x0/PXM>=G.nextSign){decos.push({x:s.x0+Math.min(pad*.5,130)});G.nextSign=s.x0/PXM+rnd(90,140)}
+  return s}
 function pit(d){var g=lerp(105,235,d)+rnd(-12,12);starsOver(genX,g);genX+=g}
 function lake(d,v){
   var n=3+((Math.random()*2)|0)+(d>.5?1:0),tp=GY,i;
@@ -1742,11 +1744,11 @@ function gen(){
     else if(p==='lake')lake(d,v);else if(p==='mesa')mesa(d,v);else island(d,v)}
   var lim=camX-700;
   if(segs.length>14)segs=segs.filter(function(s){return s.x1>lim});
-  items=items.filter(function(i){return i.x>camX-100})}
+  items=items.filter(function(i){return i.x>camX-100});decos=decos.filter(function(d){return d.x>camX-300})}
 
 /* ---------- control de la partida ---------- */
 function resetAll(){
-  G.stars=0;G.lives=3;G.m=0;G.lvl=1;G.dead=false;G.inv=0;G.msg='';G.msgT=0;G.banner=null;G.hint=0;G.nextMsg=25;G.nextH=100+Math.random()*60;G.dj=false;
+  G.stars=0;G.lives=3;G.m=0;G.lvl=1;G.dead=false;G.inv=0;G.msg='';G.msgT=0;G.banner=null;G.hint=0;G.nextMsg=25;G.nextH=100+Math.random()*60;G.dj=false;G.nextSign=70;decos=[{x:470}];
   dist=28;fy=GY;vy=0;onG=true;jumps=0;coy=0;flipT=0;camX=-W*.36;offY=0;D0=0;fireT=7;lastP='';F={};
   segs=[{x0:0,x1:1000,top:GY,k:'ground',sd:3}];genX=1000;obs=[{k:'rock',x:780,y:GY,w:46,h:50}];items=[];parts=[];dd=null;shake=0;
   starArc(780,GY);safe={x:dist,top:GY};show('ovx',false);delete $('ovx').dataset.on}
@@ -1905,6 +1907,25 @@ function drawSign(){
   ctx.fillStyle='#f2b134';rr(-32,-110,64,46,9);ctx.fill();ctx.stroke();
   ctx.fillStyle='#d9341e';ctx.beginPath();ctx.moveTo(0,-104);ctx.lineTo(-17,-72);ctx.lineTo(17,-72);ctx.closePath();ctx.fill();ctx.lineJoin='round';ctx.stroke();
   ctx.fillStyle='#fff';ctx.font='24px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,-84);ctx.restore()}
+/* cartel con el logo de LattaDEV junto al camino */
+function drawLD(x){
+  var g,w,t1='LATTA',t2='DEV';
+  ctx.save();ctx.translate(x,GY);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,2,70,6,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#6b4630';ctx.strokeStyle=INK;ctx.lineWidth=3;rr(-62,-92,9,92,2);ctx.fill();ctx.stroke();rr(53,-92,9,92,2);ctx.fill();ctx.stroke();
+  g=ctx.createLinearGradient(0,-156,0,-90);g.addColorStop(0,'#5a48ad');g.addColorStop(1,'#271c58');
+  ctx.fillStyle=g;rr(-86,-156,172,66,12);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#ffc94d';ctx.lineWidth=3;rr(-80,-150,160,54,8);ctx.stroke();
+  g=ctx.createLinearGradient(0,-120,0,-90);g.addColorStop(0,'rgba(255,120,40,0)');g.addColorStop(1,'rgba(255,120,40,.35)');
+  ctx.fillStyle=g;rr(-86,-156,172,66,12);ctx.fill();
+  ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(-50,-132,4,0,TAU);ctx.fill();
+  ctx.fillStyle='#9584f2';ctx.beginPath();ctx.moveTo(-68,-107);ctx.lineTo(-56,-134);ctx.lineTo(-44,-107);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-56,-134);ctx.lineTo(-61,-124);ctx.lineTo(-57,-126);ctx.lineTo(-56,-122);ctx.lineTo(-53,-126);ctx.lineTo(-50.5,-124);ctx.closePath();ctx.fill();
+  ctx.font='27px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';
+  w=ctx.measureText(t1+t2).width;if(w>104)ctx.font=Math.floor(27*104/w)+'px '+FONT;
+  w=ctx.measureText(t1).width;
+  ctx.lineWidth=6;ctx.strokeStyle='#150d36';ctx.strokeText(t1,-38,-122);ctx.strokeText(t2,-38+w,-122);
+  ctx.fillStyle='#fff5d0';ctx.fillText(t1,-38,-122);ctx.fillStyle='#ffc94d';ctx.fillText(t2,-38+w,-122);
+  ctx.restore()}
 function drawRock(o){
   var w=o.w,h=o.h;ctx.save();ctx.translate(o.x,o.y);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,2,w*.62,6,0,0,TAU);ctx.fill();
@@ -1961,6 +1982,7 @@ function scene(){
   drawLava(cx);
   segs.forEach(function(s){if(s.x1>cx-40&&s.x0<cx+W+40)drawSeg(s)});
   if(st!=='over'||cx<1e9)drawSign();
+  decos.forEach(function(d){if(d.x>cx-130&&d.x<cx+W+130)drawLD(d.x)});
   items.forEach(function(it){if(it.got||it.x<cx-40||it.x>cx+W+40)return;if(it.k==='heart')HRT.draw(ctx,it.x,it.y+Math.sin(T*5)*4,18,T);else K.star(it.x,it.y,T,it.ph)});
   obs.forEach(function(o){if(o.x<cx-120||o.x>cx+W+120)return;if(o.k==='rock')drawRock(o);else if(o.k==='boulder')drawBoulder(o);else drawFire(o)});
   drawWarns(cx);
